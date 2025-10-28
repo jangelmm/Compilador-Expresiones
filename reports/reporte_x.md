@@ -58,11 +58,10 @@ x := 1 + a + ( b * c ) + 3
 
 ## 2. Análisis Lexicográfico
 
-El **análisis léxico** toma las palabras detectadas y las clasifica según su tipo.
-Para ello, el compilador compara cada lexema con **tablas de referencia**.
+El **análisis léxico** toma los lexemas identificados y los clasifica en **tokens** usando las tablas de referencia.
 
 >**Objetivo:**
-> Convertir la secuencia de caracteres en una **secuencia de tokens** (unidades mínimas con significado).
+> Convertir la secuencia de lexemas en una **secuencia de tokens** (unidades mínimas con significado).
 
 ---
 
@@ -100,78 +99,95 @@ Para ello, el compilador compara cada lexema con **tablas de referencia**.
 
 #### b) Tabla variable (Identificadores y constantes)
 
-| Posición | Lexema | Tipo | Valor |
-|:--------:|:------:|:----:|:-----:|
-| 10138 | `x` | integer | None |
-| 10842 | `a` | integer | None |
-| 10264 | `b` | integer | None |
-| 10294 | `c` | integer | None |
-| 10624 | `1` | integer | 1 |
-| 10962 | `3` | integer | 3 |
+| Posición | Token | Lexema Original | Tipo | Valor |
+|:--------:|:-----:|:---------------:|:----:|:-----:|
+| 10635 | ID | `x` | integer | None |
+| 10026 | ID | `a` | integer | None |
+| 10211 | ID | `b` | integer | None |
+| 10405 | ID | `c` | integer | None |
+| 10887 | CONST | `1` | integer | 1 |
+| 10197 | CONST | `3` | integer | 3 |
 
 ---
 
-### Tokens generados
+### Secuencia de Tokens Generada
 
-| Tipo | Valor |
-|:-----|:-----:|
-| IDENTIFIER | `x` |
-| OPERATOR | `:=` |
-| CONSTANT | `1` |
-| OPERATOR | `+` |
-| IDENTIFIER | `a` |
-| OPERATOR | `+` |
-| DELIMITER | `(` |
-| IDENTIFIER | `b` |
-| OPERATOR | `*` |
-| IDENTIFIER | `c` |
-| DELIMITER | `)` |
-| OPERATOR | `+` |
-| CONSTANT | `3` |
+| Token | Lexema | Posición/Valor |
+|:------|:-------|:--------------:|
+| ID | `x` | 10635 |
+| OP | `:=` | 101 |
+| CONST | `1` | 1 |
+| OP | `+` | 102 |
+| ID | `a` | 10026 |
+| OP | `+` | 102 |
+| DELIM | `(` | 203 |
+| ID | `b` | 10211 |
+| OP | `*` | 104 |
+| ID | `c` | 10405 |
+| DELIM | `)` | 204 |
+| OP | `+` | 102 |
+| CONST | `3` | 3 |
 
 ---
 
 ### Resultado del análisis léxico:
 
-Una lista de **tokens** identificados y clasificados, sin errores.
-Si existiera una palabra desconocida, el compilador la reportaría como **símbolo no reconocido**.
+Se ha generado una secuencia de **tokens** clasificados según su tipo y posición en las tablas.
+Cada token representa una unidad léxica con significado específico en el lenguaje.
 
 ---
 
 
 ## 3. Análisis Sintáctico
 
-La expresión se ha validado y convertido en un Árbol de Sintaxis Abstracta (AST), que representa su estructura operativa.
+### 3.1. Generación del Árbol de Sintaxis Abstracta (AST)
+
+**Nota Didáctica:** En un compilador real, el AST se construye usando los tokens identificados (ID, CONST, OP, etc.). 
+Para fines educativos, mostramos también los lexemas originales entre paréntesis.
 
 **Notación Postfija intermedia:** `x 1 a + b c * + 3 + :=`
 
 ```mermaid
 graph TD
-    N10((':='))
-    N0(['x'])
+    N10(('OP: :='))
+    N0(['ID: x'])
     N10 --> N0
-    N9(('+'))
-    N7(('+'))
-    N3(('+'))
-    N1(['1'])
+    N9(('OP: +'))
+    N7(('OP: +'))
+    N3(('OP: +'))
+    N1(['CONST: 1'])
     N3 --> N1
-    N2(['a'])
+    N2(['ID: a'])
     N3 --> N2
     N7 --> N3
-    N6(('*'))
-    N4(['b'])
+    N6(('OP: *'))
+    N4(['ID: b'])
     N6 --> N4
-    N5(['c'])
+    N5(['ID: c'])
     N6 --> N5
     N7 --> N6
     N9 --> N7
-    N8(['3'])
+    N8(['CONST: 3'])
     N9 --> N8
     N10 --> N9
 ```
 
+**Leyenda:**
+- `OP: +` → Token de operador con lexema '+'
+- `ID: x` → Token de identificador con lexema 'x'
+- `CONST: 1` → Token de constante con valor '1'
 
-### 3.2. Comprobación Sintáctica / Comprobación de Tipos
+
+### 3.2. Comprobación Sintáctica / Árbol de Derivación
+
+**Nota Didáctica:** Esta fase utiliza un **autómata de parsing** (analizador sintáctico) que 
+procesa la secuencia de tokens según las reglas gramaticales definidas. El árbol de derivación 
+muestra cómo los tokens se organizan según la gramática del lenguaje.
+
+**Proceso:**
+1. Se toma la secuencia de tokens del análisis léxico
+2. El autómata aplica reglas gramaticales (S → ID := E, E → E + T, etc.)
+3. Se construye el árbol de derivación mostrando la estructura gramatical
 
 La secuencia de tokens es válida según la gramática. Se genera el siguiente árbol de derivación:
 
@@ -206,12 +222,23 @@ graph TD
     n21['ID'] --- n22['c']
 ```
 
+**Explicación:** Cada nodo representa un símbolo gramatical, mostrando cómo los tokens 
+se agrupan para formar expresiones válidas según las reglas del lenguaje.
+
 
 ## 4. Análisis Semántico
 
-## 1.3. Análisis Semántico
+**Nota Didáctica:** El análisis semántico utiliza la información de **tokens y tipos** 
+para verificar la compatibilidad de tipos y operaciones. Se trabaja con:
+- Tokens identificados (ID, CONST, etc.)
+- Tabla de símbolos (tipos, direcciones)
+- Sistema de tipos para verificar operaciones
 
-Se verifica la compatibilidad de tipos recorriendo el AST. Cada nodo se anota con su tipo inferido o con un error.
+Se verifica la compatibilidad de tipos recorriendo el AST anotado. Cada nodo muestra:
+- **Token/Valor**: El elemento léxico
+- **Tipo**: El tipo inferido (integer, real, boolean, etc.)
+- **Modo**: Direccionamiento (immediate, direct, register)
+- **Addr**: Dirección de memoria (para variables)
 
 ```mermaid
 graph TD

@@ -144,7 +144,17 @@ class SyntacticChecking:
         return node_i
 
     def _generate_markdown(self, root_node):
-        md = "La secuencia de tokens es válida según la gramática. Se genera el siguiente árbol de derivación:\n\n"
+        md = "### 3.2. Comprobación Sintáctica / Árbol de Derivación\n\n"
+        md += "**Nota Didáctica:** Esta fase utiliza un **autómata de parsing** (analizador sintáctico) que \n"
+        md += "procesa la secuencia de tokens según las reglas gramaticales definidas. El árbol de derivación \n"
+        md += "muestra cómo los tokens se organizan según la gramática del lenguaje.\n\n"
+        
+        md += "**Proceso:**\n"
+        md += "1. Se toma la secuencia de tokens del análisis léxico\n"
+        md += "2. El autómata aplica reglas gramaticales (S → ID := E, E → E + T, etc.)\n"
+        md += "3. Se construye el árbol de derivación mostrando la estructura gramatical\n\n"
+        
+        md += "La secuencia de tokens es válida según la gramática. Se genera el siguiente árbol de derivación:\n\n"
         md += "```mermaid\n"
         md += "graph TD\n"
         
@@ -155,9 +165,14 @@ class SyntacticChecking:
             node = q.pop(0)
             for child in node.children:
                 if child.id not in visited:
+                    # Mostrar símbolos gramaticales, no lexemas
                     connections.append(f"    {node.id}['{node.symbol}'] --- {child.id}['{child.symbol}']")
                     visited.add(child.id)
                     q.append(child)
         md += "\n".join(connections)
         md += "\n```\n"
+        
+        md += "\n**Explicación:** Cada nodo representa un símbolo gramatical, mostrando cómo los tokens \n"
+        md += "se agrupan para formar expresiones válidas según las reglas del lenguaje.\n"
+        
         return md

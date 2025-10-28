@@ -35,7 +35,7 @@ class CompilationPipeline:
         self.report += "\n## 3. Análisis Sintáctico\n\n"
         print("Iniciando Fase 3: Análisis Sintáctico...")
 
-        # 3.1 Generación de Árbol de Expresión (AST)
+        # 3.1 Generación de Árbol de Expresión (AST) basado en tokens
         print("Iniciando Fase 3.1: Generación de Árbol de Expresión...")
         syntax_tokens = [(kind, value) for kind, value, _ in tokens]
         syntax_analyzer = SyntaxAnalyzer(syntax_tokens)
@@ -43,7 +43,7 @@ class CompilationPipeline:
         self.report += syntax_report + "\n"
 
         # 3.2 Comprobación Sintáctica (Árbol de Derivación)
-        self.report += "\n### 3.2. Comprobación Sintáctica / Comprobación de Tipos\n\n"
+        self.report += "\n"
         print("Iniciando Fase 3.2: Comprobación Sintáctica...")
         sc_analizer = SyntacticChecking(syntax_tokens)
         parse_tree, sc_report = sc_analizer.analyze()

@@ -110,16 +110,24 @@ class SemanticAnalyzer:
 
     # ... (el resto del código se mantiene igual)
     def _generate_markdown(self):
-        """Genera el reporte Markdown con el árbol semántico anotado."""
-        md = "## 1.3. Análisis Semántico\n\n"
+        md = "**Nota Didáctica:** El análisis semántico utiliza la información de **tokens y tipos** \n"
+        md += "para verificar la compatibilidad de tipos y operaciones. Se trabaja con:\n"
+        md += "- Tokens identificados (ID, CONST, etc.)\n"
+        md += "- Tabla de símbolos (tipos, direcciones)\n"
+        md += "- Sistema de tipos para verificar operaciones\n\n"
         
         if self.errors:
             md += "### Errores Semánticos Encontrados\n\n"
-            for error in set(self.errors):  # Mostrar errores únicos
+            for error in set(self.errors):
                 md += f"- {error}\n"
             md += "\n"
         
-        md += "Se verifica la compatibilidad de tipos recorriendo el AST. Cada nodo se anota con su tipo inferido o con un error.\n\n"
+        md += "Se verifica la compatibilidad de tipos recorriendo el AST anotado. Cada nodo muestra:\n"
+        md += "- **Token/Valor**: El elemento léxico\n"
+        md += "- **Tipo**: El tipo inferido (integer, real, boolean, etc.)\n"
+        md += "- **Modo**: Direccionamiento (immediate, direct, register)\n"
+        md += "- **Addr**: Dirección de memoria (para variables)\n\n"
+        
         md += "```mermaid\n"
         md += "graph TD\n"
         md += "    classDef error fill:#ffdddd,stroke:#d44,stroke-width:2px;\n"

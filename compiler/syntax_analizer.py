@@ -113,8 +113,11 @@ class SyntaxAnalyzer:
         return stack[0]
 
     def _generate_markdown(self, root, postfix_tokens):
-        """Genera el reporte Markdown con el diagrama Mermaid del AST."""
-        md = "La expresión se ha validado y convertido en un Árbol de Sintaxis Abstracta (AST), que representa su estructura operativa.\n\n"
+        """Genera el reporte Markdown con el diagrama Mermaid del AST basado en tokens."""
+        md = "### 3.1. Generación del Árbol de Sintaxis Abstracta (AST)\n\n"
+        md += "**Nota Didáctica:** En un compilador real, el AST se construye usando los tokens identificados (ID, CONST, OP, etc.). \n"
+        md += "Para fines educativos, mostramos también los lexemas originales entre paréntesis.\n\n"
+        
         md += f"**Notación Postfija intermedia:** `{' '.join(postfix_tokens)}`\n\n"
         md += "```mermaid\n"
         md += "graph TD\n"
@@ -122,11 +125,14 @@ class SyntaxAnalyzer:
         # Función interna para recorrer el árbol y generar las líneas de Mermaid
         def traverse(node):
             lines = []
-            # Estilo para el nodo actual
+            # Determinar si es operador u operando
             if node.value in precedence:
-                lines.append(f"    {node.id}(('{node.value}'))")  # Círculo para operadores
+                # Es operador - mostrar como token OP
+                lines.append(f"    {node.id}(('OP: {node.value}'))")
             else:
-                lines.append(f"    {node.id}(['{node.value}'])")  # Rectángulo para operandos
+                # Es operando - determinar si es ID o CONST
+                token_type = 'ID' if node.value.isalpha() else 'CONST'
+                lines.append(f"    {node.id}(['{token_type}: {node.value}'])")
             
             # Conexiones con los hijos
             if node.left:
@@ -140,4 +146,10 @@ class SyntaxAnalyzer:
         mermaid_lines = traverse(root)
         md += "\n".join(mermaid_lines)
         md += "\n```\n"
+        
+        md += "\n**Leyenda:**\n"
+        md += "- `OP: +` → Token de operador con lexema '+'\n"
+        md += "- `ID: x` → Token de identificador con lexema 'x'\n"
+        md += "- `CONST: 1` → Token de constante con valor '1'\n"
+        
         return md

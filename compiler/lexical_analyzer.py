@@ -54,11 +54,10 @@ class LexicalAnalyzer:
 
     def _generate_markdown(self):
         md = "## 2. Análisis Lexicográfico\n\n"
-        md += "El **análisis léxico** toma las palabras detectadas y las clasifica según su tipo.\n"
-        md += "Para ello, el compilador compara cada lexema con **tablas de referencia**.\n\n"
+        md += "El **análisis léxico** toma los lexemas identificados y los clasifica en **tokens** usando las tablas de referencia.\n\n"
         
         md += ">**Objetivo:**\n"
-        md += "> Convertir la secuencia de caracteres en una **secuencia de tokens** (unidades mínimas con significado).\n\n"
+        md += "> Convertir la secuencia de lexemas en una **secuencia de tokens** (unidades mínimas con significado).\n\n"
         
         md += "---\n\n"
         md += "### Tablas consultadas\n\n"
@@ -74,22 +73,33 @@ class LexicalAnalyzer:
             md += f"| {code} | `{delim}` | delimitador |\n"
         
         md += "\n#### b) Tabla variable (Identificadores y constantes)\n\n"
-        md += "| Posición | Lexema | Tipo | Valor |\n"
-        md += "|:--------:|:------:|:----:|:-----:|\n"
+        md += "| Posición | Token | Lexema Original | Tipo | Valor |\n"
+        md += "|:--------:|:-----:|:---------------:|:----:|:-----:|\n"
         for symbol_id, info in self.symbol_table.symbols.items():
-            md += f"| {symbol_id} | `{info['name']}` | {info['type']} | {info.get('value', '—')} |\n"
+            # Determinar el tipo de token basado en el símbolo
+            token_type = 'ID' if info['name'].isalpha() else 'CONST'
+            md += f"| {symbol_id} | {token_type} | `{info['name']}` | {info['type']} | {info.get('value', '—')} |\n"
         
         md += "\n---\n\n"
-        md += "### Tokens generados\n\n"
-        md += "| Tipo | Valor |\n"
-        md += "|:-----|:-----:|\n"
-        for kind, value, _ in self.tokens:
-            md += f"| {kind} | `{value}` |\n"
+        md += "### Secuencia de Tokens Generada\n\n"
+        md += "| Token | Lexema | Posición/Valor |\n"
+        md += "|:------|:-------|:--------------:|\n"
+        for kind, value, extra in self.tokens:
+            if kind == 'IDENTIFIER':
+                md += f"| ID | `{value}` | {extra} |\n"
+            elif kind == 'CONSTANT':
+                md += f"| CONST | `{value}` | {value} |\n"
+            elif kind == 'OPERATOR':
+                md += f"| OP | `{value}` | {OPERATORS[value]} |\n"
+            elif kind == 'DELIMITER':
+                md += f"| DELIM | `{value}` | {DELIMITERS[value]} |\n"
+            elif kind == 'RESERVED_WORD':
+                md += f"| RES | `{value}` | {RESERVED_WORDS[value.upper()]} |\n"
         
         md += "\n---\n\n"
         md += "### Resultado del análisis léxico:\n\n"
-        md += "Una lista de **tokens** identificados y clasificados, sin errores.\n"
-        md += "Si existiera una palabra desconocida, el compilador la reportaría como **símbolo no reconocido**.\n\n"
+        md += "Se ha generado una secuencia de **tokens** clasificados según su tipo y posición en las tablas.\n"
+        md += "Cada token representa una unidad léxica con significado específico en el lenguaje.\n\n"
         md += "---\n"
         
         return md
